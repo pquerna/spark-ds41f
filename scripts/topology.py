@@ -34,7 +34,7 @@ VLLM_RING_ENV = {
     "VLLM_DISABLE_PYNCCL": "0",
 }
 # Node-map fields for this repository's access to a node, not the fabric.
-SITE_FIELDS = ("transfer_host", "control_ip")
+SITE_FIELDS = ("transfer_host", "control_ip", "trial_wifi_control")
 GID_PINS = ("NCCL_IB_GID_INDEX", "SPARKNET_ROCE_GID_INDEX")
 
 
@@ -351,6 +351,14 @@ def node_environment(cluster: dict, node: dict) -> dict[str, str]:
                 env["SPARKNET_ROCE_SUBNETS"] = json.dumps(subnets, separators=(",", ":"))
     else:
         env = base
+    # Temporary management sockets only. Keep the one-shot and NCCL data paths on IB.
+    if node.get("trial_wifi_control"):
+        if cluster.get("shape") != "tp4-ring-4k" or mode != "oneshot-ring4" or node.get("management_interface"):
+            raise ValueError("trial_wifi_control requires the experimental 4 KiB ring without a wired override")
+        if node["trial_wifi_control"] != "wlP9s9":
+            raise ValueError("unsupported trial control interface")
+        iface = node["trial_wifi_control"]
+        env.update(NCCL_SOCKET_IFNAME=iface, GLOO_SOCKET_IFNAME=iface, TP_SOCKET_IFNAME=iface)
     env["VLLM_HOST_IP"] = control_ip(node)
     if switched(mode):
         env["SPARK_DEPLOYMENT_TRANSPORT"] = str(mode)
