@@ -291,6 +291,7 @@
       }
     },
     "tp4-ring-4k": {
+      "engram_on_disk": true,
       "extends": "tp4-ring",
       "notes": "Experimental stock 4 KiB TP4 ring with reduced KV and batch budgets.",
       "host": {
