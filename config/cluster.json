@@ -303,7 +303,7 @@
       },
       "sizing": {
         "max_model_len": 1048576,
-        "max_num_seqs": 8,
+        "max_num_seqs": 16,
         "max_num_batched_tokens": 4096,
         "kv_cache_memory_bytes": 11274289152
       }
