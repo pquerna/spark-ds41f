@@ -305,7 +305,7 @@
         "max_model_len": 1048576,
         "max_num_seqs": 32,
         "max_num_batched_tokens": 4096,
-        "kv_cache_memory_bytes": 11274289152
+        "kv_cache_memory_bytes": 17716740096
       }
     },
     "tp4-switched": {
