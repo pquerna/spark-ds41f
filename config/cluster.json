@@ -290,6 +290,23 @@
         "adaptive_verification_c1_concave": true
       }
     },
+    "tp4-ring-4k": {
+      "extends": "tp4-ring",
+      "notes": "Experimental stock 4 KiB TP4 ring with reduced KV and batch budgets.",
+      "host": {
+        "kernel": {
+          "release": "7.0.0-1027-nvidia",
+          "page_size": 4096,
+          "memory_saver_required": false
+        }
+      },
+      "sizing": {
+        "max_model_len": 262144,
+        "max_num_seqs": 8,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 8589934592
+      }
+    },
     "tp4-switched": {
       "notes": "Four nodes cabled through a switch (two ConnectX-7 paths per port); oneshot-switched profile over tp4-ring's 32-stream, 16.50 GiB KV sizing.",
       "extends": "tp4-ring",
