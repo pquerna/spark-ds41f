@@ -115,12 +115,12 @@ def main() -> None:
     if not 0 <= args.rank < args.world_size:
         parser.error("rank must be in the configured process group")
 
+    # This standalone process has no DS41 graph runner to signal parked proxies.
+    os.environ["SPARKNET_ROCE_HOST_WAKE"] = "0"
     import torch
     import torch.distributed as dist
     from vllm.config import VllmConfig, set_current_vllm_config
     from vllm.distributed.parallel_state import (
-        destroy_distributed_environment,
-        destroy_model_parallel,
         get_tp_group,
         graph_capture,
         init_distributed_environment,
@@ -148,7 +148,9 @@ def main() -> None:
         initialize_model_parallel(tensor_model_parallel_size=args.world_size)
     group = get_tp_group()
     communicator = group.device_communicator
-    adapter = getattr(communicator, "sparknet_ar_comm", None)
+    adapter = getattr(communicator, "roce_ar_comm", None)
+    if adapter is None:  # Older patch sets used a different attribute.
+        adapter = getattr(communicator, "sparknet_ar_comm", None)
     if not roce_enabled and adapter is not None:
         raise RuntimeError("nccl-ring probe unexpectedly initialized a one-shot communicator")
     if roce_enabled and (adapter is None or adapter.disabled):
@@ -351,8 +353,8 @@ def main() -> None:
                       "transport": deployment_transport,
                       "proxy": proxy_stats,
                       "passed": True, "checks": checks, "numerical_checks": numerical_checks, "timings": timings}), flush=True)
-    destroy_model_parallel()
-    destroy_distributed_environment()
+    # Destroy all groups together. vLLM can share a CPU group between coordinators.
+    dist.destroy_process_group()
 
 
 if __name__ == "__main__":
